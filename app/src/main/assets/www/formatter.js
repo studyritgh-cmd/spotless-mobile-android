@@ -457,7 +457,7 @@
       const max = Math.max(m, n);
       for (let i = 0; i < max; i++) {
         if (a[i] === b[i]) {
-          lines.push({ type: 'eq', text: a[i] ?? '' });
+          lines.push({ type: 'eq', text: a[i] !== undefined ? a[i] : '' });
         } else {
           if (i < m) { lines.push({ type: 'del', text: a[i] }); removed++; }
           if (i < n) { lines.push({ type: 'add', text: b[i] }); added++; }

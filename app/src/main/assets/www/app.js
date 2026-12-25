@@ -59,6 +59,9 @@
       if (saved.theme === 'light') {
         document.body.classList.add('light');
         els.themeBtn.innerHTML = '&#9790;';
+        if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBarTheme === 'function') {
+          window.AndroidBridge.setSystemBarTheme(false);
+        }
       }
       if (saved.language) els.languageSelect.value = saved.language;
       if (saved.indentStyle) els.optIndentStyle.value = saved.indentStyle;
@@ -112,8 +115,8 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    Object.entries(els.panes).forEach(([key, pane]) => {
-      pane.classList.toggle('active', key === name);
+    Object.keys(els.panes).forEach((key) => {
+      els.panes[key].classList.toggle('active', key === name);
     });
   }
 
@@ -246,6 +249,10 @@
       showToast('Nothing to save');
       return;
     }
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(lastFileName, text);
+      return;
+    }
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -303,6 +310,9 @@
   els.themeBtn.addEventListener('click', () => {
     const isLight = document.body.classList.toggle('light');
     els.themeBtn.innerHTML = isLight ? '&#9790;' : '&#9788;';
+    if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBarTheme === 'function') {
+      window.AndroidBridge.setSystemBarTheme(!isLight);
+    }
     savePrefs();
   });
 
