@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Spotless</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">S</div>
+        <div>
+          <div class="title">Spotless</div>
+          <div class="subtitle" id="statusBadge">Ready &bull; Offline</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">&#9788;</button>
+        <button id="settingsBtn" class="icon-btn" title="Format rules" aria-label="Format rules">&#9881;</button>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <select id="languageSelect" aria-label="Language">
+        <option value="auto">Auto-detect</option>
+        <option value="java">Java / Kotlin / C#</option>
+        <option value="js">JS / TypeScript</option>
+        <option value="json">JSON</option>
+        <option value="xml">HTML / XML</option>
+        <option value="css">CSS / SCSS</option>
+        <option value="sql">SQL</option>
+        <option value="python">Python</option>
+        <option value="yaml">YAML</option>
+        <option value="markdown">Markdown</option>
+        <option value="plain">Plain Text</option>
+      </select>
+      <button id="openFileBtn" class="chip-btn" title="Open file">Open</button>
+      <button id="sampleBtn" class="chip-btn" title="Load sample">Sample</button>
+      <button id="clearBtn" class="chip-btn" title="Clear editor">Clear</button>
+      <input type="file" id="fileInput" hidden />
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="input" role="tab" aria-selected="true">Input</button>
+      <button class="tab" data-tab="output" role="tab" aria-selected="false">Output</button>
+      <button class="tab" data-tab="diff" role="tab" aria-selected="false">Diff <span id="diffCount" class="pill hidden">0</span></button>
+    </nav>
+
+    <main class="workspace">
+      <section class="pane active" id="pane-input">
+        <textarea id="inputArea" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Paste or open code here to format with Spotless rules..."></textarea>
+      </section>
+
+      <section class="pane" id="pane-output">
+        <div id="errorBanner" class="error-banner hidden"></div>
+        <textarea id="outputArea" readonly spellcheck="false" placeholder="Formatted code will appear here after tapping Apply."></textarea>
+      </section>
+
+      <section class="pane" id="pane-diff">
+        <div id="diffView" class="diff-view">
+          <div class="empty-state">Run <strong>Check / Apply</strong> to inspect line-by-line format violations.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <button id="checkBtn" class="btn secondary">Check</button>
+      <button id="applyBtn" class="btn primary">Spotless Apply</button>
+      <button id="copyBtn" class="btn icon-action" title="Copy formatted code">Copy</button>
+      <button id="shareBtn" class="btn icon-action" title="Share">Share</button>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Spotless Rules</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-row">
+          <label for="optIndentStyle">Indentation</label>
+          <select id="optIndentStyle">
+            <option value="spaces">Spaces</option>
+            <option value="tabs">Tabs</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label for="optIndentSize">Indent Size</label>
+          <select id="optIndentSize">
+            <option value="2">2</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label for="optLineEnding">Line Endings</label>
+          <select id="optLineEnding">
+            <option value="lf">LF (Unix / Android)</option>
+            <option value="crlf">CRLF (Windows)</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <span>Trim trailing whitespace</span>
+          <input type="checkbox" id="optTrimTrailing" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>End file with single newline</span>
+          <input type="checkbox" id="optEndNewline" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>Collapse excess blank lines</span>
+          <input type="checkbox" id="optCollapseBlank" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>Sort imports (Java / JS / Python)</span>
+          <input type="checkbox" id="optSortImports" />
+        </label>
+
+        <div class="field-col">
+          <label for="optLicenseHeader">License Header (optional)</label>
+          <textarea id="optLicenseHeader" rows="3" spellcheck="false" placeholder="/* Copyright (c) 2026 ... */"></textarea>
+        </div>
+
+        <button id="saveFileBtn" class="btn secondary full-width">Download Formatted File</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="formatter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
